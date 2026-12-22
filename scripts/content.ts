@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { validatePackage, id, type Video } from "../lib/schema";
 import { readJson, saveJson, files } from "../lib/local-store";
@@ -28,7 +29,7 @@ function report(video: Video) {
 export async function runContent(args: string[]) {
   const [command, value, ...flags] = args;
   const remote = value === "--remote" || flags.includes("--remote");
-  const admin = remote ? createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}}) : null;
+  const admin = remote ? remoteImporter() : null;
   if (command === "export") {
     if (admin) { const {data,error}=await admin.from("videos").select("id,draft,published");if(error)throw error;console.log(JSON.stringify(data,null,2)); }
     else { const entries=await Promise.all((await files("drafts")).map(async f => ({draft:await readJson("drafts/"+f,null),published:await readJson("published/"+f,null)})));console.log(JSON.stringify(entries,null,2)); }
@@ -54,5 +55,14 @@ export async function runContent(args: string[]) {
   if(admin){const {error}=await admin.from("videos").upsert({id:video.id,draft:video,updated_at:new Date().toISOString()});if(error)throw error;}
   else await saveJson("drafts/"+video.id+".json",video);
   console.log("Draft saved. Review and explicitly publish when approved.");
+}
+function remoteImporter() {
+  for (const file of [".env.local", ".env.import.local"]) {
+    if (existsSync(file)) process.loadEnvFile(file);
+  }
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Remote import requires SUPABASE_URL and SUPABASE_SECRET_KEY in the private import environment.");
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 if (process.argv[1]?.endsWith("content.ts")) runContent(process.argv.slice(2)).catch(error=>{console.error(error.message);process.exitCode=1;});
