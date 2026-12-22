@@ -16,6 +16,7 @@ create table public.videos (
 alter table public.videos enable row level security;
 revoke all on public.videos from anon, authenticated;
 grant select (id, published) on public.videos to authenticated;
+grant select, insert, update on public.videos to service_role;
 create policy "owner reads published videos" on public.videos for select to authenticated using (public.is_recue_owner() and published is not null);
 create table public.progress (
   owner_id uuid not null references auth.users(id) on delete cascade,

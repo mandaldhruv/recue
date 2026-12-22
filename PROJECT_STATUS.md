@@ -17,10 +17,15 @@
 - Actual downloads from empty and populated test libraries were parsed and compared to expected published content, card review state and quiz history.
 - Unit tests cover malformed content, repeated imports, independent videos, explicit publication and question revisions.
 - Production build, lint, and TypeScript checks completed successfully.
+- A dedicated Supabase Free project is configured with public sign-up disabled and a single authorized owner.
+- Signed-in owner reached the real Supabase-backed empty library and successfully downloaded a backup. Anonymous requests redirect to sign-in and receive HTTP 401 for the backup endpoint.
+- A fresh browser session verified that the email and password fields open empty, autofill is disabled in the form, and the sign-in button is enabled.
+- Live database transaction tests verified owner published-content access, owner progress insertion and reading, non-owner isolation, draft visibility restrictions, anonymous access restrictions and importer role permissions. Temporary verification rows were rolled back.
 
 ## Remaining setup and limitations
 
-- Dedicated Supabase project, owner identity and credentials have not been supplied. Live authentication, database isolation, progress synchronization and production hosting require configuration and live verification.
+- The connected local app is configured. Production hosting requires a separate approved deployment. The trusted remote-import CLI also needs its own private Supabase import key before the first remote import.
+- Real learning-session progress synchronization across two signed-in devices remains to be verified after approved content is published.
 - Existing progress snapshots are last-write-wins if two devices study the same video concurrently.
 - Images are linked to their original HTTPS URLs. No images or transcripts are downloaded or hosted.
 - Review validation warnings and source accuracy manually before publication. No runtime AI or transcript scraping is present.
