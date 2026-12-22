@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "fixture-only",
+  "title": "Isolated test fixture",
+  "creator": "Fixture",
+  "url": "https://www.youtube.com/watch?v=fixture",
+  "categories": ["Test"],
+  "coverage": "partial",
+  "sources": ["Synthetic fixture, for tests only"],
+  "warnings": ["Never publish this synthetic fixture as actual learning content."],
+  "chapters": [],
+  "topics": [{
+    "id": "fixture-topic",
+    "title": "Fixture topic",
+    "coverage": "Synthetic content",
+    "flashcards": [{
+      "id": "fixture-card",
+      "priority": "core",
+      "question": [{"type":"paragraph","text":"How do you compute the arithmetic mean?"}],
+      "answer": [{"type":"list","ordered":true,"items":["Sum the values","Divide by the number of values"]},{"type":"math","latex":"\\bar{x}=\\frac{1}{n}\\sum_{i=1}^n x_i"},{"type":"table","headers":["Data","Mean"],"rows":[["2, 4","3"]]},{"type":"code","language":"python","code":"data = [2, 4]\nprint(sum(data) / len(data))"}],
+      "sources":[{"reference":"Synthetic fixture"}]
+    }],
+    "questions": [{
+      "id":"fixture-question","revision":1,"priority":"application","prompt":[{"type":"paragraph","text":"What is the mean of 2 and 4?"}],
+      "options":[{"id":"a","content":[{"type":"paragraph","text":"3"}]},{"id":"b","content":[{"type":"paragraph","text":"6"}],"explanation":[{"type":"paragraph","text":"6 is the sum."}]}],
+      "correctOptionId":"a","explanation":[{"type":"paragraph","text":"Divide the sum, 6, by the count, 2."}],"sources":[{"reference":"Synthetic fixture"}]
+    }]
+  }]
+}

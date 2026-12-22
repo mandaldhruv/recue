@@ -1,0 +1,17 @@
+import { notFound, redirect } from "next/navigation";
+import { getVideos, getProgress } from "@/lib/data";
+import { owner, localPreview } from "@/lib/auth";
+import { Shell } from "@/components/shell";
+import Study from "@/components/study";
+export default async function StudyPage({params,searchParams}: {params:Promise<{videoId:string}>;searchParams:Promise<{topic?:string;mode?:string;card?:string}>}) {
+  if (!await owner()) redirect("/sign-in");
+  const {videoId} = await params;
+  const video = (await getVideos()).find(v=>v.id===videoId);
+  if (!video) notFound();
+  const progress = await getProgress(videoId);
+  const query = await searchParams;
+  if (query.topic === "all" || video.topics.some(t=>t.id===query.topic)) progress.topic=query.topic!;
+  if(query.mode==="quiz"||query.mode==="flashcards") progress.mode=query.mode;
+  if(query.card) progress.cardId=query.card;
+  return <Shell local={localPreview()}><Study video={video} initial={progress}/></Shell>;
+}

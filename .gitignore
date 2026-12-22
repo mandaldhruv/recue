@@ -1,8 +1,11 @@
 node_modules/
 .next/
+.next-test/
+.next-build/
 .env*
 !.env.example
 .recue/
+.recue-preview.png
 *.tsbuildinfo
 playwright-report/
 test-results/

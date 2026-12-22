@@ -14,6 +14,6 @@ export async function owner() {
   if (!configured()) return null;
   const client = await supabase();
   const { data, error } = await client.auth.getClaims();
-  if (error || data?.claims.sub !== process.env.RECUE_OWNER_ID) return null;
+  if (error || !data?.claims.sub || data.claims.sub !== process.env.RECUE_OWNER_ID) return null;
   return { id: data.claims.sub, email: String(data.claims.email || "") };
 }

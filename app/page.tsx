@@ -3,6 +3,7 @@ import { owner, localPreview } from "@/lib/auth";
 import { getProgress, getVideos } from "@/lib/data";
 import { Shell } from "@/components/shell";
 import Library from "@/components/library";
+export const dynamic = "force-dynamic";
 export default async function Home() {
   if (!await owner()) redirect("/sign-in");
   const videos = await getVideos();

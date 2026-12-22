@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { configured, owner } from "@/lib/auth";
 import { Brand } from "@/components/shell";
 import { signIn } from "./actions";
+export const dynamic = "force-dynamic";
 export default async function SignIn({ searchParams }: { searchParams: Promise<{error?: string}> }) {
   if (await owner()) redirect("/");
   const { error } = await searchParams;

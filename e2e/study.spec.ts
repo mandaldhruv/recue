@@ -1,0 +1,50 @@
+import { test, expect } from "@playwright/test";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import fixture from "../fixtures/example.json";
+
+test("empty library, responsive study, flashcard progress and quiz resume",async({page})=>{
+  await page.goto("/");
+  await expect(page.getByText("Your library is ready.")).toBeVisible();
+  const [emptyDownload]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Export learning backup"}).click()]);
+  const emptyBackup=JSON.parse(await readFile((await emptyDownload.path())!,"utf8"));
+  expect(emptyBackup.videos).toEqual([]);
+  expect(emptyBackup.progress).toEqual([]);
+  for(const width of [320,375,390,768,820,1024,1280,1440]){
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  const target=path.join(process.env.RECUE_DATA_DIR!,"published");
+  await mkdir(target,{recursive:true});
+  await writeFile(path.join(target,fixture.id+".json"),JSON.stringify(fixture));
+  await page.reload();
+  await expect(page.getByText("Isolated test fixture")).toBeVisible();
+  await page.getByRole("link",{name:"Start studying"}).click();
+  await page.setViewportSize({width:375,height:800});
+  await page.getByRole("button",{name:"Reveal answer"}).click();
+  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.locator(".katex")).toBeVisible();
+  await expect(page.getByText("print(sum(data) / len(data))")).toBeVisible();
+  await page.getByRole("button",{name:"Bookmark card"}).click();
+  await Promise.all([page.waitForResponse(r=>r.url().includes("/api/progress/")&&r.ok()&&r.request().postDataJSON().reviews["fixture-card"]?.rating==="hard"),page.getByRole("button",{name:"Hard",exact:true}).click()]);
+  await page.reload();
+  await expect(page.getByRole("button",{name:"Bookmark card"})).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:"Quiz",exact:true}).click();
+  await page.getByRole("button",{name:"Start quiz"}).click();
+  await expect(page.getByText("Incorrect",{exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:"B 6"}).click();
+  await Promise.all([page.waitForResponse(r=>r.url().includes("/api/progress/")&&r.ok()&&r.request().postDataJSON().attempt?.answers["fixture-question"]?.option==="b"),page.getByRole("button",{name:"Check answer"}).click()]);
+  await expect(page.getByText("Incorrect",{exact:true})).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Incorrect",{exact:true})).toBeVisible();
+  await Promise.all([page.waitForResponse(r=>r.url().includes("/api/progress/")&&r.ok()&&r.request().postDataJSON().attempt?.completed===true),page.getByRole("button",{name:"View results"}).click()]);
+  await expect(page.getByText("0%",{exact:true})).toBeVisible();
+  const [download]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Export learning backup"}).click()]);
+  expect(download.suggestedFilename()).toBe("recue-export.json");
+  const backup=JSON.parse(await readFile((await download.path())!,"utf8"));
+  expect(backup.videos).toEqual([fixture]);
+  expect(backup.progress[0].state.reviews["fixture-card"]).toEqual({rating:"hard",bookmarked:true});
+  expect(backup.progress[0].state.history[0].answers["fixture-question"]).toEqual({option:"b",correct:false});
+  await page.getByRole("button",{name:"Retry incorrect questions"}).click();
+  await expect(page.getByText("Question 1 of 1",{exact:false})).toBeVisible();
+});
