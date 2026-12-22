@@ -2,6 +2,8 @@
 
 A private revision library for YouTube-based learning. Study by topic using flashcards and single-answer quizzes.
 
+Production: [recueai.vercel.app](https://recueai.vercel.app).
+
 ## Local preview
 
 Install dependencies with `npm install`. On PowerShell:
@@ -32,7 +34,7 @@ Create a new project dedicated to Recue. In Authentication settings disable publ
 
 Configure `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `RECUE_OWNER_ID` in the private application environment. Do not enable local preview on a deployment. Keep the privileged import key in the trusted import environment only. The app verifies the owner server-side and policies restrict access by Auth UID.
 
-Personal noncommercial deployments may qualify for [Vercel Hobby](https://vercel.com/docs/plans/hobby) and [Supabase Free](https://supabase.com/pricing). Review eligibility, project availability, quotas and applicable inactivity policies before deploying. Production connection and deployment require your approval.
+The production site is deployed on Vercel Hobby from the existing GitHub repository's `main` branch, using its dedicated Supabase Free project. Configure only the three runtime variables above on Vercel. Review plan eligibility, quotas and inactivity policies when operating the service.
 
 ## Adding content
 
