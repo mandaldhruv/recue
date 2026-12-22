@@ -1,4 +1,5 @@
 import { z } from "zod";
+import katex from "katex";
 
 export const id = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/);
 const text = z.string().trim().min(1).max(20000);
@@ -13,7 +14,7 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("list"), ordered: z.boolean().default(false), items: z.array(text).min(1) }).strict(),
   z.object({ type: z.literal("table"), headers: z.array(text).min(1), rows: z.array(z.array(text)).min(1) }).strict(),
   z.object({ type: z.literal("math"), latex: text }).strict(),
-  z.object({ type: z.literal("code"), language: z.string().regex(/^[\w+#.-]{1,30}$/), code: text }).strict(),
+  z.object({ type: z.literal("code"), language: z.string().regex(/^[\w+#.-]{1,30}$/), code: z.string().min(1).max(20000) }).strict(),
   z.object({ type: z.literal("image"), url: z.url().refine(v => new URL(v).protocol === "https:"), alt: text }).strict()
 ]);
 const blocks = z.array(blockSchema).min(1);
@@ -70,6 +71,7 @@ export function validatePackage(input: unknown): Video {
         const headers = record.headers as string[];
         if ((record.rows as string[][]).some(row => row.length !== headers.length)) throw new Error("Table rows must match headers");
       }
+      if (record.type === "math") katex.renderToString(record.latex as string,{throwOnError:true,trust:false,strict:"warn"});
       Object.values(record).forEach(check);
     }
   }
