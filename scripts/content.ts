@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { validatePackage, id, type Video } from "../lib/schema";
 import { readJson, saveJson, files } from "../lib/local-store";
@@ -16,7 +17,7 @@ export function ensureCompatible(previous: Video | null, incoming: Video) {
       if (!updated) throw new Error("Missing existing question: " + question.id);
       const oldAnswer=question.options.find(o=>o.id===question.correctOptionId);
       const newAnswer=updated.options.find(o=>o.id===updated.correctOptionId);
-      const changed=updated.correctOptionId!==question.correctOptionId||JSON.stringify(oldAnswer?.content)!==JSON.stringify(newAnswer?.content);
+      const changed=updated.correctOptionId!==question.correctOptionId||!isDeepStrictEqual(oldAnswer?.content,newAnswer?.content);
       if (updated.revision < question.revision || changed && updated.revision <= question.revision) throw new Error("Increment revision for changed correct answer: " + question.id);
     }
   }

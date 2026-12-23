@@ -36,6 +36,15 @@ describe("versioned content", () => {
     next.topics[0].questions[0].revision++;
     expect(()=>ensureCompatible(original,next)).not.toThrow();
   });
+  it("does not treat reordered JSONB object keys as a changed answer", () => {
+    const original=validatePackage(fixture);
+    const stored=structuredClone(original);
+    const answer=stored.topics[0].questions[0].options[0].content;
+    const block=answer[0];
+    if(block.type!=="paragraph")throw new Error("Expected paragraph in fixture");
+    answer[0]={text:block.text,type:"paragraph"};
+    expect(()=>ensureCompatible(stored,original)).not.toThrow();
+  });
   it("imports idempotently, preserves another video and rejects invalid publication", async()=>{
     const directory=path.join(".recue","unit-"+randomUUID());
     const previous=process.env.RECUE_DATA_DIR;
