@@ -22,6 +22,15 @@ describe("versioned content", () => {
     invalid.topics[0].flashcards.push(invalid.topics[0].flashcards[0]);
     expect(()=>validatePackage(invalid)).toThrow();
   });
+  it("validates chart data and rejects mismatched series lengths", () => {
+    const chart = { type: "chart", kind: "bar", title: "Group totals", description: "A has twice B's value", xLabel: "Group", yLabel: "Total", x: ["A", "B"], series: [{ label: "Total", values: [4, 2] }] };
+    const video = structuredClone(fixture);
+    const card = video.topics[0].flashcards[0];
+    const withChart = { ...video, topics: [{ ...video.topics[0], flashcards: [{ ...card, answer: [...card.answer, chart] }] }] };
+    expect(()=>validatePackage(withChart)).not.toThrow();
+    chart.series[0].values = [4];
+    expect(()=>validatePackage(withChart)).toThrow("Each chart series must match the x-axis length");
+  });
   it("blocks silently removing content", () => {
     const original=validatePackage(fixture);
     const next=structuredClone(original);

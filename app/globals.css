@@ -131,6 +131,25 @@ h2 { font-size:20px; font-weight:660; letter-spacing:-.5px; }
 .rich-content th,.rich-content td { padding:8px; border:1px solid #ddd; text-align:left; white-space:normal; }
 .rich-content th { background:#eef2ea; }
 .table-scroll,.math-scroll,.code-block pre { overflow-x:auto; max-width:100%; }
+.study-chart { margin:8px 0; padding:15px; border:1px solid var(--line); border-radius:13px; background:#fbfcfa; min-width:0; }
+.study-chart figcaption { display:grid; gap:4px; font-size:14px; }
+.study-chart figcaption strong { font-size:16px; color:var(--forest); }
+.study-chart figcaption span { color:var(--muted); }
+.chart-scroll { max-width:100%; overflow-x:auto; }
+.study-chart svg { width:100%; min-width:340px; display:block; font-family:inherit; }
+.chart-tick { fill:var(--muted); font-size:11px; }
+.chart-tick line { stroke:#e1e6df; stroke-width:1; }
+.chart-axis { stroke:#8a9b8d; stroke-width:1.1; fill:none; }
+.chart-label { fill:var(--forest); font-size:12px; font-weight:600; }
+.chart-legend { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; font-size:12px; color:var(--muted); }
+.chart-legend span { display:flex; align-items:center; gap:6px; }
+.chart-legend i { width:10px; height:10px; border-radius:3px; }
+.chart-values { margin-top:9px; font-size:12px; }
+.chart-values summary { cursor:pointer; }
+.heatmap { margin:12px 0; }
+.rich-content .heatmap td { text-align:center; font-variant-numeric:tabular-nums; }
+.heatmap-scale { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:11px; }
+.heatmap-scale i { flex:1; height:8px; border-radius:8px; background:linear-gradient(90deg, #e6f0e9, #24664e); }
 .code-block { min-width:0; background:#f5f6f3; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
 .code-toolbar { padding:7px 12px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; color:var(--muted); font-size:12px; }
 .code-toolbar button { display:flex; align-items:center; gap:5px; }

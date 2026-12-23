@@ -4,6 +4,7 @@ import type { Block, Source } from "@/lib/schema";
 import katex from "katex";
 import hljs from "highlight.js/lib/common";
 import { Copy, ExternalLink, Check } from "lucide-react";
+import { StudyBoxplot, StudyChart, StudyHeatmap } from "./study-chart";
 function Code({ block }: { block: Extract<Block,{type:"code"}> }) {
   const [copied,setCopied] = useState(false);
   const highlighted = hljs.getLanguage(block.language) ? hljs.highlight(block.code, { language: block.language }).value : null;
@@ -17,6 +18,9 @@ export function RichContent({ blocks }: { blocks: Block[] }) {
       case "table": return <div className="table-scroll" key={i}><table><thead><tr>{b.headers.map((h,j)=><th key={j} scope="col">{h}</th>)}</tr></thead><tbody>{b.rows.map((r,j)=><tr key={j}>{r.map((c,k)=><td key={k}>{c}</td>)}</tr>)}</tbody></table></div>;
       case "code": return <Code key={i} block={b}/>;
       case "math": return <div className="math-scroll" key={i} dangerouslySetInnerHTML={{__html:katex.renderToString(b.latex,{displayMode:true,throwOnError:false,trust:false,strict:"warn"})}}/>;
+      case "chart": return <StudyChart key={i} block={b}/>;
+      case "heatmap": return <StudyHeatmap key={i} block={b}/>;
+      case "boxplot": return <StudyBoxplot key={i} block={b}/>;
       case "image": return <a className="source-link" href={b.url} target="_blank" rel="noopener noreferrer" key={i}>{b.alt}<ExternalLink size={13}/></a>;
     }
   })}</div>;
