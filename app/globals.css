@@ -104,6 +104,7 @@ h2 { font-size:20px; font-weight:660; letter-spacing:-.5px; }
 .workspace { display:grid; grid-template-columns:240px minmax(0,1fr); gap:24px; align-items:start; }
 .topics { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; min-width:0; }
 .topics h2 { font-size:16px; margin:0 0 12px; }
+.desktop-topics { position:sticky; top:94px; max-height:calc(100dvh - 116px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#c4d1c1 transparent; }
 .topics button { display:flex; align-items:center; justify-content:space-between; min-height:42px; width:100%; padding:8px 10px; border-radius:7px; gap:8px; text-align:left; font-size:13px; }
 .topics button.active { background:var(--sage); color:var(--forest); font-weight:650; }
 .chapter-label { margin:17px 0 7px; color:var(--muted); font-size:12px;font-weight:650; }
