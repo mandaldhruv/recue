@@ -70,23 +70,37 @@ h2 { font-size:20px; font-weight:660; letter-spacing:-.5px; }
 .footer { border-top:1px solid var(--line); color:#7c887d; display:flex; justify-content:space-between; padding:18px max(28px,calc((100% - 1140px)/2)); font-size:12px; }
 .footer span:first-child { font-weight:700; color:#5d6e61; }
 .video-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
-.video-card { border:1px solid var(--line); border-radius:15px; overflow:hidden; background:#fff; min-width:0; }
-.video-cover { min-height:116px; display:flex; align-items:center; justify-content:space-between; background:#e7eee3; color:var(--forest); padding:20px; font-weight:600; gap:10px; }
+.video-card { border:1px solid var(--line); border-radius:15px; overflow:hidden; background:#fff; min-width:0; display:flex; flex-direction:column; transition:transform .2s ease,box-shadow .2s ease; }
+.video-cover { position:relative; display:block; width:100%; aspect-ratio:16/9; overflow:hidden; background:#e7eee3; color:var(--forest); }
+.video-thumbnail { object-fit:cover; transition:transform .3s ease; }
+.cover-fallback { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:20px; font-weight:600; gap:10px; background:linear-gradient(135deg,#e7eee3,#d6e5d0); }
 .cover-icon { background:#fff9; border:1px solid #c7d6c3; border-radius:12px; width:55px; height:55px; display:grid; place-items:center; flex:none; }
-.video-body { padding:18px; }
-.tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+.video-body { padding:18px; display:grid; grid-template-rows:auto minmax(2.6em,auto) auto auto 1fr auto; align-items:start; gap:10px; flex:1; }
+.tags { display:flex; flex-wrap:wrap; gap:5px; align-self:start; }
 .tags span { font-size:11px; color:#46624c; background:#edf2e9; border-radius:4px; padding:3px 7px; }
-.video-body h3 { font-size:19px; font-weight:650; overflow-wrap:anywhere; }
-.creator,.counts,.progress-label { color:var(--muted); font-size:12px; display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-top:10px; }
+.video-body h3 { font-size:19px; font-weight:650; line-height:1.3; letter-spacing:-.025em; overflow-wrap:anywhere; }
+.creator,.counts,.progress-label { color:var(--muted); font-size:12px; display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+.creator { line-height:1.45; }
 .counts span { display:flex; gap:5px; align-items:center; }
-.progress-label { justify-content:space-between; margin-top:18px; }
+.video-progress { align-self:end; padding-top:5px; }
+.progress-label { justify-content:space-between; }
 .progress-track { background:#e9ede5; border-radius:5px; height:5px; overflow:hidden; margin-top:6px; }
 .progress-track i { display:block; height:100%; background:#54825c; transition:width .15s; }
 .button { border-radius:10px; padding:11px 16px; font-weight:650; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:43px; border:1px solid transparent; }
 .primary { color:#fff; background:var(--forest); }
 .primary:hover { background:#1c4934; }
 .secondary { border-color:var(--line); background:#fff; color:var(--forest); }
-.resume { width:100%; margin-top:16px; justify-content:space-between; }
+.resume { width:100%; margin-top:3px; justify-content:space-between; }
+@supports(grid-template-rows:subgrid) {
+  .video-card { display:grid; grid-row:span 7; grid-template-rows:subgrid; row-gap:0; }
+  .video-body { grid-row:span 6; grid-template-rows:subgrid; row-gap:10px; }
+}
+@media(hover:hover) and (pointer:fine) {
+  .video-card:hover { transform:translateY(-3px); box-shadow:0 4px 10px #243b2a19,0 15px 28px #31422c16; }
+  .video-card:hover .video-thumbnail { transform:scale(1.025); }
+}
+.video-card:focus-within { outline:2px solid #83a28b; outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) { .video-card:hover,.video-card:hover .video-thumbnail { transform:none; } }
 .empty-search { display:grid; gap:10px; justify-items:center; color:var(--muted); padding:56px 12px; border:1px solid var(--line); border-radius:16px; background:white; }
 .signin { min-height:100dvh; display:grid; place-content:center; justify-items:center; gap:35px; padding:20px; }
 .signin-panel { width:min(420px,90vw); background:white; border:1px solid var(--line); padding:32px; border-radius:19px; }
