@@ -48,3 +48,81 @@ test("empty library, responsive study, flashcard progress and quiz resume",async
   await page.getByRole("button",{name:"Retry incorrect questions"}).click();
   await expect(page.getByText("Question 1 of 1",{exact:false})).toBeVisible();
 });
+
+test("educational chart blocks render inside flashcards on narrow screens", async ({ page }) => {
+  const visualFixture = structuredClone(fixture);
+  visualFixture.id = "visual-fixture-only";
+  const card = visualFixture.topics[0].flashcards[0];
+  const visualBlocks = [
+    { type: "chart", kind: "bar", title: "Illustrative totals", description: "Two test categories", xLabel: "Category", yLabel: "Count", x: ["A", "B"], series: [{ label: "Count", values: [3, 5] }] },
+    { type: "heatmap", title: "Illustrative matrix", description: "Two test rows", rowLabels: ["A", "B"], columnLabels: ["A", "B"], values: [[1, 0.4], [0.4, 1]] },
+    { type: "boxplot", title: "Illustrative distribution", description: "Summary of test values", axisLabel: "Value", whiskers: [1, 9], quartiles: [3, 4, 7], outliers: [15] }
+  ];
+  const video = { ...visualFixture, topics: [{ ...visualFixture.topics[0], flashcards: [{ ...card, answer: [...card.answer, ...visualBlocks] }] }] };
+  const target = path.join(process.env.RECUE_DATA_DIR!, "published");
+  await mkdir(target, { recursive: true });
+  await writeFile(path.join(target, video.id + ".json"), JSON.stringify(video));
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(`/study/${video.id}`);
+  await page.getByRole("button", { name: "Reveal answer" }).click();
+  await expect(page.locator(".study-chart")).toHaveCount(3);
+  await expect(page.getByRole("img", { name: /Illustrative totals/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Illustrative distribution/ })).toBeVisible();
+  await expect(page.locator(".heatmap table")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByText("Data values", { exact: true }).click();
+  await expect(page.locator(".chart-values table")).toBeVisible();
+});
+
+test("library card sections align across different title lengths", async ({ page }) => {
+  const target = path.join(process.env.RECUE_DATA_DIR!, "published");
+  await mkdir(target, { recursive: true });
+  const examples = ["Short course", "A much longer course title with two lines of text", "Another course"];
+  for (const [index, title] of examples.entries()) {
+    const video = { ...fixture, id: `layout-fixture-${index}`, title, categories: ["Layout test"], url: "https://www.youtube.com/watch?v=abcdefghijk" };
+    await writeFile(path.join(target, video.id + ".json"), JSON.stringify(video));
+  }
+  await page.route("https://i.ytimg.com/**", route => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#dce9dd"/></svg>' }));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Filter by subject" }).selectOption("Layout test");
+  await expect(page.locator(".video-card")).toHaveCount(3);
+  await expect(page.locator(".video-thumbnail")).toHaveCount(3);
+  for (const selector of [".video-cover", ".tags", "h3", ".creator", ".counts", ".video-progress", ".resume"]) {
+    const positions = await page.locator(`.video-card ${selector}`).evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
+    expect(new Set(positions).size, `Aligned ${selector}`).toBe(1);
+  }
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(page.locator(".video-card")).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("chapter modules show real review progress and expand independently", async ({ page }) => {
+  const first = { ...fixture.topics[0], chapterId: "first-module", title: "First topic" };
+  const second = { ...fixture.topics[0], id: "second-topic", chapterId: "second-module", title: "Second topic", flashcards: [{ ...fixture.topics[0].flashcards[0], id: "second-card" }], questions: [{ ...fixture.topics[0].questions[0], id: "second-question" }] };
+  const video = { ...fixture, id: "module-fixture-only", title: "Module fixture", chapters: [{ id: "first-module", title: "First module" }, { id: "second-module", title: "Second module" }], topics: [first, second] };
+  const target = path.join(process.env.RECUE_DATA_DIR!, "published");
+  await mkdir(target, { recursive: true });
+  await writeFile(path.join(target, video.id + ".json"), JSON.stringify(video));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/study/${video.id}?topic=${first.id}&mode=flashcards`);
+  const firstModule = page.getByRole("button", { name: /First module/ });
+  const secondModule = page.getByRole("button", { name: /Second module/ });
+  await expect(firstModule).toHaveAttribute("aria-expanded", "true");
+  await expect(secondModule).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Reveal answer" }).click();
+  await page.getByRole("button", { name: "Hard", exact: true }).click();
+  await expect(page.getByRole("progressbar", { name: "Course cards assessed" })).toHaveAttribute("aria-valuenow", "50");
+  await expect(page.getByRole("progressbar", { name: "First module cards assessed" })).toHaveAttribute("aria-valuenow", "100");
+  await secondModule.click();
+  await expect(firstModule).toHaveAttribute("aria-expanded", "false");
+  await expect(secondModule).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: /Second topic/ }).click();
+  await expect(page.getByRole("button", { name: /Second topic/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Quiz", exact: true }).click();
+  await expect(page.getByRole("progressbar", { name: "Course questions attempted" })).toHaveAttribute("aria-valuenow", "0");
+  await page.getByRole("button", { name: "Start quiz" }).click();
+  await page.getByRole("button", { name: "A 3" }).click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByRole("progressbar", { name: "Course questions attempted" })).toHaveAttribute("aria-valuenow", "50");
+});
