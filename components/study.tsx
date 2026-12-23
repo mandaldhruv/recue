@@ -6,6 +6,7 @@ import type { Video, Question } from "@/lib/schema";
 import type { Progress } from "@/lib/progress";
 import { RichContent, SourceLinks } from "./rich-content";
 import { queueProgress } from "@/lib/client-progress";
+import { StudyTopics } from "./study-topics";
 function shuffle<T>(items:T[]) { const result=[...items]; for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result; }
 export default function Study({video,initial}:{video:Video;initial:Progress}) {
   const [state,setState]=useState(initial);
@@ -60,7 +61,7 @@ export default function Study({video,initial}:{video:Video;initial:Progress}) {
   const topicLabel=state.topic==="all"?"All topics":topics[0]?.title||"Topic";
   return <main className="study-page"><Link className="back-link" href="/"><ArrowLeft size={15}/> My library</Link><div className="course-head"><div><h1>{video.title}</h1><p>{video.creator||"YouTube course"} · {video.topics.length} topics {video.coverage==="partial"?" · Partial coverage":""}</p></div><a className="button secondary" href={video.url} target="_blank" rel="noopener noreferrer">Open original video <ExternalLink size={15}/></a></div>
     <div className="workspace">
-      <aside className="topics desktop-topics"><h2>Topics</h2><button className={state.topic==="all"?"active":""} onClick={()=>changeTopic("all")}>All topics <span>{video.topics.length}</span></button>{[...video.chapters,{id:"",title:"Topics"}].map(chapter=>{const group=video.topics.filter(t=>(t.chapterId||"")===chapter.id);return group.length>0&&<div key={chapter.id}>{chapter.id&&<p className="chapter-label">{chapter.title}</p>}{group.map(t=><button key={t.id} onClick={()=>changeTopic(t.id)} className={t.id===state.topic?"active":""}>{t.title}<span>{state.mode==="flashcards"?t.flashcards.length:t.questions.length}</span></button>)}</div>;})}</aside>
+      <StudyTopics video={video} progress={state} onSelect={changeTopic}/>
       <div className="topics mobile-topics"><label htmlFor="topic-select">Topic</label><select id="topic-select" value={state.topic} onChange={e=>changeTopic(e.target.value)}><option value="all">All topics</option>{video.chapters.map(chapter=>{const group=video.topics.filter(t=>t.chapterId===chapter.id);return group.length>0&&<optgroup key={chapter.id} label={chapter.title}>{group.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</optgroup>;})}{video.topics.filter(t=>!t.chapterId).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></div>
       <section className="study-area"><div className="mode-tabs" aria-label="Study mode"><button className={state.mode==="flashcards"?"active":""} aria-pressed={state.mode==="flashcards"} onClick={()=>changeMode("flashcards")}><Layers3 size={18}/> Flashcards</button><button className={state.mode==="quiz"?"active":""} aria-pressed={state.mode==="quiz"} onClick={()=>changeMode("quiz")}><CheckCircle2 size={18}/> Quiz</button></div>
       {state.mode==="flashcards"?<>
