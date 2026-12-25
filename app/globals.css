@@ -294,6 +294,10 @@ h2 { font-size:21px; letter-spacing:-.035em; }
 .exam-heading p { color:var(--muted); font-size:13px; margin-top:5px; }
 .exam-unit { display:grid; justify-items:start; gap:6px; font-size:13px; font-weight:650; }
 .exam-unit select { width:min(100%, 430px); }
+.exam-evidence { font-size:13px; color:var(--muted); }
+.exam-evidence summary { cursor:pointer; color:var(--forest); font-weight:650; }
+.exam-evidence p,.exam-evidence section { margin-top:9px; }
+.exam-evidence .source-references { margin-top:5px; }
 .exam-ranking { list-style:none; padding:0; margin:0; display:grid; gap:7px; }
 .exam-ranking button { width:100%; min-height:54px; display:grid; grid-template-columns:29px minmax(0,1fr) 16px; align-items:center; gap:10px; padding:9px; border:1px solid var(--line); border-radius:11px; text-align:left; background:white; }
 .exam-ranking button:hover { background:#edf4eb; }
