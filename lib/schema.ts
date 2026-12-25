@@ -58,7 +58,7 @@ export const blockSchema = z.discriminatedUnion("type", [
 ]);
 const blocks = z.array(blockSchema).min(1);
 const priority = z.enum(["core", "application", "advanced"]);
-const card = z.object({ id, question: blocks, answer: blocks, explanation: blocks.optional(), example: blocks.optional(), priority, examPriority: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(), sources: z.array(sourceSchema).min(1) }).strict();
+const card = z.object({ id, question: blocks, answer: blocks, explanation: blocks.optional(), example: blocks.optional(), priority, examPriority: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(), examOrder: z.number().int().min(1).max(15).optional(), examBasis: text.optional(), sources: z.array(sourceSchema).min(1) }).strict();
 const question = z.object({
   id, revision: z.number().int().positive(), prompt: blocks,
   options: z.array(z.object({ id, content: blocks, explanation: blocks.optional() }).strict()).min(2).max(8),
@@ -81,6 +81,10 @@ export const packageSchema = z.object({
   for (const section of [...video.chapters, ...video.topics]) {
     if (section.start !== undefined && section.end !== undefined && section.start > section.end) issue("Invalid timestamp range: " + section.id);
     if (video.duration !== undefined && [section.start, section.end].some(s => s !== undefined && s > video.duration!)) issue("Timestamp exceeds video duration: " + section.id);
+  }
+  for (const chapter of video.chapters) {
+    const ranks = video.topics.filter(topic => topic.chapterId === chapter.id).flatMap(topic => topic.flashcards.flatMap(card => card.examOrder === undefined ? [] : [card.examOrder]));
+    if (ranks.toSorted((a, b) => a - b).some((rank, index) => rank !== index + 1)) issue("Invalid exam priority ordering in " + chapter.id);
   }
   for (const t of video.topics) {
     if (t.chapterId && !video.chapters.some(c => c.id === t.chapterId)) issue("Unknown chapter: " + t.chapterId);

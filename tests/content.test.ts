@@ -27,6 +27,13 @@ describe("versioned content", () => {
     expect(parsed.topics[0].flashcards[0].examPriority).toBe(1);
     expect(validatePackage(course).url).toBe(videoUrl);
   });
+  it("enforces a contiguous priority order within each unit", () => {
+    const topic = fixture.topics[0];
+    const ranked = { ...fixture, chapters: [{ id: "unit-1", title: "Unit I" }], topics: [{ ...topic, chapterId: "unit-1", flashcards: [{ ...topic.flashcards[0], examOrder: 1 }] }] };
+    expect(validatePackage(ranked).topics[0].flashcards[0].examOrder).toBe(1);
+    ranked.topics[0].flashcards[0].examOrder = 2;
+    expect(() => validatePackage(ranked)).toThrow("Invalid exam priority ordering");
+  });
   it("rejects duplicate items", () => {
     const invalid=structuredClone(fixture);
     invalid.topics[0].flashcards.push(invalid.topics[0].flashcards[0]);
