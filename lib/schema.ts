@@ -8,7 +8,7 @@ const youtube = z.url().refine(value => {
   return url.protocol === "https:" && ["www.youtube.com", "youtube.com", "youtu.be", "m.youtube.com"].includes(url.hostname) && !url.username && !url.password;
 }, "Use a valid HTTPS YouTube URL");
 const seconds = z.number().int().nonnegative();
-export const sourceSchema = z.object({ reference: text, timestamp: seconds.optional() }).strict();
+export const sourceSchema = z.object({ reference: text, timestamp: seconds.optional(), url: z.url().refine(value => new URL(value).protocol === "https:").optional() }).strict();
 const chartSchema = z.object({
   type: z.literal("chart"), kind: z.enum(["bar", "histogram", "line", "scatter"]),
   title: text, description: text, xLabel: text, yLabel: text,
@@ -58,7 +58,7 @@ export const blockSchema = z.discriminatedUnion("type", [
 ]);
 const blocks = z.array(blockSchema).min(1);
 const priority = z.enum(["core", "application", "advanced"]);
-const card = z.object({ id, question: blocks, answer: blocks, explanation: blocks.optional(), example: blocks.optional(), priority, sources: z.array(sourceSchema).min(1) }).strict();
+const card = z.object({ id, question: blocks, answer: blocks, explanation: blocks.optional(), example: blocks.optional(), priority, examPriority: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(), sources: z.array(sourceSchema).min(1) }).strict();
 const question = z.object({
   id, revision: z.number().int().positive(), prompt: blocks,
   options: z.array(z.object({ id, content: blocks, explanation: blocks.optional() }).strict()).min(2).max(8),
@@ -66,7 +66,7 @@ const question = z.object({
 }).strict();
 const topic = z.object({ id, title: text, chapterId: id.optional(), start: seconds.optional(), end: seconds.optional(), coverage: text, flashcards: z.array(card), questions: z.array(question) }).strict();
 export const packageSchema = z.object({
-  version: z.literal(1), id, title: text, creator: text.optional(), url: youtube,
+  version: z.literal(1), id, title: text, creator: text.optional(), url: youtube.optional(),
   categories: z.array(text).min(1), duration: seconds.optional(),
   coverage: z.enum(["complete", "partial"]), sources: z.array(text).min(1), warnings: z.array(text).default([]),
   chapters: z.array(z.object({ id, title: text, start: seconds.optional(), end: seconds.optional() }).strict()).default([]),

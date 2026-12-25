@@ -17,6 +17,16 @@ describe("versioned content", () => {
     invalid.topics[0].questions[0].correctOptionId="missing";
     expect(()=>validatePackage(invalid)).toThrow();
   });
+  it("accepts syllabus-only flashcards with a paper source and an exam priority", () => {
+    const course = structuredClone(fixture);
+    const { url: videoUrl, ...syllabus } = course;
+    const topic = course.topics[0];
+    const card = { ...topic.flashcards[0], examPriority: 1, sources: [{ reference: "Sample past paper", url: "https://example.com/paper.pdf" }] };
+    const parsed = validatePackage({ ...syllabus, topics: [{ ...topic, flashcards: [card], questions: [] }] });
+    expect(parsed.url).toBeUndefined();
+    expect(parsed.topics[0].flashcards[0].examPriority).toBe(1);
+    expect(validatePackage(course).url).toBe(videoUrl);
+  });
   it("rejects duplicate items", () => {
     const invalid=structuredClone(fixture);
     invalid.topics[0].flashcards.push(invalid.topics[0].flashcards[0]);

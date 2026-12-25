@@ -288,3 +288,4 @@ h2 { font-size:21px; letter-spacing:-.035em; }
 .export-spinner { animation:export-spin .8s linear infinite; }
 @keyframes export-spin { to { transform:rotate(360deg); } }
 .save-status { color:var(--muted); font-size:12px; margin-top:10px; text-align:right; }
+.exam-priority { width:fit-content; margin:0 0 9px; padding:3px 8px; border-radius:6px; background:var(--sage); color:var(--forest); font-size:12px; font-weight:650; }

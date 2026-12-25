@@ -14,12 +14,12 @@ function youtubeId(url: string) {
 }
 
 function CourseCover({ video, href, eager }: { video: Video; href: string; eager: boolean }) {
-  const videoId = youtubeId(video.url);
+  const videoId = video.url ? youtubeId(video.url) : undefined;
   const [quality, setQuality] = useState(0);
   const variants = ["maxresdefault", "hqdefault"];
   const src = videoId && variants[quality] ? `https://i.ytimg.com/vi/${videoId}/${variants[quality]}.jpg` : undefined;
   return <Link href={href} className="video-cover" aria-label={`Study ${video.title}`}>
-    {src ? <Image src={src} fill unoptimized alt="" loading={eager ? "eager" : "lazy"} referrerPolicy="no-referrer" className="video-thumbnail" sizes="(max-width: 540px) 100vw, (max-width: 820px) 50vw, 380px" onError={() => setQuality(current => current + 1)} onLoad={event => { if (event.currentTarget.naturalWidth < 200) setQuality(current => current + 1); }} /> : <div className="cover-fallback"><div className="cover-icon"><Play size={27}/></div><span>{video.categories[0]}</span></div>}
+    {src ? <Image src={src} fill unoptimized alt="" loading={eager ? "eager" : "lazy"} referrerPolicy="no-referrer" className="video-thumbnail" sizes="(max-width: 540px) 100vw, (max-width: 820px) 50vw, 380px" onError={() => setQuality(current => current + 1)} onLoad={event => { if (event.currentTarget.naturalWidth < 200) setQuality(current => current + 1); }} /> : <div className="cover-fallback"><div className="cover-icon">{video.url ? <Play size={27}/> : <BookOpen size={27}/>}</div><span>{video.categories[0]}</span></div>}
   </Link>;
 }
 
@@ -29,9 +29,9 @@ export default function Library({ entries }: { entries: { video: Video; progress
   const categories = useMemo(() => ["All subjects", ...new Set(entries.flatMap(e => e.video.categories))], [entries]);
   const filtered = entries.filter(({video}) => (category === "All subjects" || video.categories.includes(category)) && [video.title, video.creator, ...video.topics.map(t => t.title)].filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase().trim()));
   return <main className="library-page">
-    <div className="page-heading"><div><h1>My library</h1><p className="subtitle">Revisit what you learn, one topic at a time.</p></div><div className="library-total"><LibraryBig size={21}/><span><strong>{entries.length}</strong> {entries.length === 1 ? "video" : "videos"}</span></div></div>
+    <div className="page-heading"><div><h1>My library</h1><p className="subtitle">Revisit what you learn, one topic at a time.</p></div><div className="library-total"><LibraryBig size={21}/><span><strong>{entries.length}</strong> {entries.length === 1 ? "course" : "courses"}</span></div></div>
     <section className="library-section" aria-labelledby="library-heading">
-      <div className="library-toolbar"><h2 id="library-heading">Learning collection</h2><div className="filters"><label className="search"><Search size={18}/><input placeholder="Search videos or topics" aria-label="Search videos or topics" value={search} onChange={e => setSearch(e.target.value)}/>{search && <button aria-label="Clear search" onClick={() => setSearch("")}><X size={16}/></button>}</label>{categories.length > 1 && <select className="subject-filter" aria-label="Filter by subject" value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select>}</div></div>
+      <div className="library-toolbar"><h2 id="library-heading">Learning collection</h2><div className="filters"><label className="search"><Search size={18}/><input placeholder="Search courses or topics" aria-label="Search courses or topics" value={search} onChange={e => setSearch(e.target.value)}/>{search && <button aria-label="Clear search" onClick={() => setSearch("")}><X size={16}/></button>}</label>{categories.length > 1 && <select className="subject-filter" aria-label="Filter by subject" value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select>}</div></div>
       {entries.length === 0 ? <div className="empty-library">
         <div className="empty-content"><div className="library-art" aria-hidden="true"><div className="art-back"/><div className="art-mid"/><div className="art-front"><div className="art-play"><Play size={20} fill="currentColor" strokeWidth={0}/></div><div className="art-lines"><i/><i/></div><span className="art-check"><CheckCircle2 size={20}/></span></div></div>
         <h3>Your library is ready.</h3><p>When your agent imports your first YouTube lesson,<br className="desktop-break"/> its topics, flashcards and quizzes will appear here.</p><div className="empty-label"><FolderOpen size={15}/> Awaiting your first video</div></div>
@@ -41,14 +41,14 @@ export default function Library({ entries }: { entries: { video: Video; progress
         const reviewed = cards.filter(c => progress.reviews[c.id]?.rating).length;
         const questions = video.topics.reduce((count,t) => count + t.questions.length,0);
         const percent = cards.length ? reviewed / cards.length * 100 : 0;
-        const studyHref = `/study/${video.id}?topic=${progress.topic}&mode=${progress.mode}${progress.cardId ? "&card="+progress.cardId : ""}`;
+        const studyHref = `/study/${video.id}?topic=${progress.topic}&mode=${questions ? progress.mode : "flashcards"}${progress.cardId ? "&card="+progress.cardId : ""}`;
         return <article className="video-card" key={video.id}>
           <CourseCover video={video} href={studyHref} eager={index === 0} key={video.url}/>
           <div className="video-body">
             <div className="tags">{video.categories.map(c => <span key={c}>{c}</span>)}{video.coverage === "partial" && <span>Partial coverage</span>}</div>
             <h3><Link href={`/study/${video.id}`}>{video.title}</Link></h3>
             <p className="creator">{video.creator || "YouTube course"}{video.duration !== undefined && <><Clock3 size={14}/>{Math.round(video.duration/60)} min</>}</p>
-            <div className="counts"><span><BookOpen size={15}/>{video.topics.length} topics</span><span><SquareStack size={15}/>{cards.length} cards</span><span><CheckCircle2 size={15}/>{questions} questions</span></div>
+            <div className="counts"><span><BookOpen size={15}/>{video.topics.length} topics</span><span><SquareStack size={15}/>{cards.length} cards</span>{questions > 0 && <span><CheckCircle2 size={15}/>{questions} questions</span>}</div>
             <div className="video-progress"><div className="progress-label"><span>{reviewed} of {cards.length} cards assessed</span><strong>{Math.round(percent)}%</strong></div><div className="progress-track"><i style={{width:`${percent}%`}}/></div></div>
             <Link className="button primary resume" href={studyHref}>{progress.cardId || progress.attempt ? "Resume studying" : "Start studying"}<ArrowRight size={17}/></Link>
           </div>

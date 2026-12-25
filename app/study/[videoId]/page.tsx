@@ -11,7 +11,8 @@ export default async function StudyPage({params,searchParams}: {params:Promise<{
   const progress = await getProgress(videoId);
   const query = await searchParams;
   if (query.topic === "all" || video.topics.some(t=>t.id===query.topic)) progress.topic=query.topic!;
-  if(query.mode==="quiz"||query.mode==="flashcards") progress.mode=query.mode;
+  if (!video.topics.some(topic => topic.questions.length)) progress.mode = "flashcards";
+  else if (query.mode === "quiz" || query.mode === "flashcards") progress.mode = query.mode;
   if(query.card) progress.cardId=query.card;
   return <Shell local={localPreview()}><Study video={video} initial={progress}/></Shell>;
 }

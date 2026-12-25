@@ -25,6 +25,11 @@ export function RichContent({ blocks }: { blocks: Block[] }) {
     }
   })}</div>;
 }
-export function SourceLinks({ sources, url }: {sources: Source[];url:string}) {
-  return <div className="source-references">{sources.map((s,i)=>{const link = new URL(url); if (s.timestamp !== undefined) link.searchParams.set("t",String(s.timestamp)); return <div key={i}><span>{s.reference}</span>{s.timestamp !== undefined && <a href={link.toString()} target="_blank" rel="noopener noreferrer">Revisit this explanation <ExternalLink size={12}/></a>}</div>;})}</div>;
+export function SourceLinks({ sources, url }: { sources: Source[]; url?: string }) {
+  return <div className="source-references">{sources.map((source, index) => {
+    const timestampLink = url && source.timestamp !== undefined ? new URL(url) : undefined;
+    timestampLink?.searchParams.set("t", String(source.timestamp));
+    const href = source.url ?? timestampLink?.toString();
+    return <div key={index}><span>{source.reference}</span>{href && <a href={href} target="_blank" rel="noopener noreferrer">{source.url ? "Open source" : "Revisit this explanation"} <ExternalLink size={12}/></a>}</div>;
+  })}</div>;
 }
