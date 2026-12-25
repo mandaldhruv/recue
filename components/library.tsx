@@ -13,11 +13,19 @@ function youtubeId(url: string) {
   return candidate && /^[\w-]{11}$/.test(candidate) ? candidate : undefined;
 }
 
+const examCovers: Record<string, string> = {
+  "sppu-2024-software-engineering": "/exam-covers/software-engineering.webp",
+  "sppu-2024-deep-learning": "/exam-covers/deep-learning.webp",
+  "sppu-2024-cyber-security": "/exam-covers/cyber-security.webp",
+  "sppu-2024-ui-ux": "/exam-covers/ui-ux.webp",
+  "sppu-2024-agentic-ai": "/exam-covers/agentic-ai.webp",
+};
+
 function CourseCover({ video, href, eager }: { video: Video; href: string; eager: boolean }) {
   const videoId = video.url ? youtubeId(video.url) : undefined;
   const [quality, setQuality] = useState(0);
   const variants = ["maxresdefault", "hqdefault"];
-  const src = videoId && variants[quality] ? `https://i.ytimg.com/vi/${videoId}/${variants[quality]}.jpg` : undefined;
+  const src = videoId && variants[quality] ? `https://i.ytimg.com/vi/${videoId}/${variants[quality]}.jpg` : (quality === 0 ? examCovers[video.id] : undefined);
   return <Link href={href} className="video-cover" aria-label={`Study ${video.title}`}>
     {src ? <Image src={src} fill unoptimized alt="" loading={eager ? "eager" : "lazy"} referrerPolicy="no-referrer" className="video-thumbnail" sizes="(max-width: 540px) 100vw, (max-width: 820px) 50vw, 380px" onError={() => setQuality(current => current + 1)} onLoad={event => { if (event.currentTarget.naturalWidth < 200) setQuality(current => current + 1); }} /> : <div className="cover-fallback"><div className="cover-icon">{video.url ? <Play size={27}/> : <BookOpen size={27}/>}</div><span>{video.categories[0]}</span></div>}
   </Link>;
