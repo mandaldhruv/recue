@@ -3,6 +3,31 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import fixture from "../fixtures/example.json";
 
+test("library collections fit phone, tablet and desktop viewports", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "My library" })).toBeVisible();
+  const collectionCards = page.locator(".collection-card");
+  await expect(collectionCards).toHaveCount(2);
+  await expect(page.locator(".collection-art img").filter({ visible: true })).toHaveCount(2);
+  await expect.poll(() => page.locator(".collection-art img").evaluateAll(
+    images => images.every(image => (image as HTMLImageElement).naturalWidth > 0)
+  )).toBe(true);
+  for (const width of [320, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1864]) {
+    await page.setViewportSize({ width, height: 844 });
+    const layout = await collectionCards.evaluateAll(cards => {
+      const [first, second] = cards.map(card => card.getBoundingClientRect());
+      return {
+        fitsViewport: document.documentElement.scrollWidth <= innerWidth,
+        alignment: Math.abs(first.top - second.top) < 1 ? "side by side" : "stacked",
+      };
+    });
+    expect(layout, `Library layout at ${width}px`).toEqual({
+      fitsViewport: true,
+      alignment: width <= 720 ? "stacked" : "side by side",
+    });
+  }
+});
+
 test("empty library, responsive study, flashcard progress and quiz resume",async({page})=>{
   await page.goto("/");
   await page.getByRole("link",{name:/YouTube Learning/}).click();
