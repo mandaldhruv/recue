@@ -5,6 +5,7 @@ import fixture from "../fixtures/example.json";
 
 test("empty library, responsive study, flashcard progress and quiz resume",async({page})=>{
   await page.goto("/");
+  await page.getByRole("link",{name:/YouTube Learning/}).click();
   await expect(page.getByText("Your library is ready.")).toBeVisible();
   const [emptyDownload]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Export learning backup"}).click()]);
   const emptyBackup=JSON.parse(await readFile((await emptyDownload.path())!,"utf8"));
@@ -84,7 +85,7 @@ test("library card sections align across different title lengths", async ({ page
   }
   await page.route("https://i.ytimg.com/**", route => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#dce9dd"/></svg>' }));
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await page.goto("/?collection=youtube");
   await page.getByRole("combobox", { name: "Filter by subject" }).selectOption("Layout test");
   await expect(page.locator(".video-card")).toHaveCount(3);
   await expect(page.locator(".video-thumbnail")).toHaveCount(3);
@@ -125,4 +126,22 @@ test("chapter modules show real review progress and expand independently", async
   await page.getByRole("button", { name: "A 3" }).click();
   await page.getByRole("button", { name: "Check answer" }).click();
   await expect(page.getByRole("progressbar", { name: "Course questions attempted" })).toHaveAttribute("aria-valuenow", "50");
+});
+
+test("exam collection shows ranked cards without quiz controls", async ({ page }) => {
+  const topic = fixture.topics[0];
+  const video = { ...fixture, url: undefined, id: "exam-fixture-only", title: "Isolated exam fixture", chapters: [{ id: "unit-1", title: "Unit I" }], topics: [{ ...topic, chapterId: "unit-1", questions: [], flashcards: [{ ...topic.flashcards[0], examOrder: 1, examBasis: "2024 syllabus focus" }] }] };
+  const target = path.join(process.env.RECUE_DATA_DIR!, "published");
+  await mkdir(target, { recursive: true });
+  await writeFile(path.join(target, video.id + ".json"), JSON.stringify(video));
+  await page.goto("/");
+  await page.getByRole("link", { name: /TE AI & DS/ }).click();
+  await expect(page.getByText(video.title, { exact: true })).toBeVisible();
+  await expect(page.getByText(fixture.title, { exact: true })).toHaveCount(0);
+  await page.goto(`/study/${video.id}?mode=quiz`);
+  await expect(page.getByRole("button", { name: "Quiz", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Exam Priority" }).click();
+  await expect(page.getByLabel("Select unit")).toHaveValue("unit-1");
+  await page.getByRole("button", { name: /How do you compute the arithmetic mean/ }).click();
+  await expect(page.getByRole("button", { name: "Reveal answer" })).toBeVisible();
 });

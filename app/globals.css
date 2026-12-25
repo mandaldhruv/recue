@@ -301,3 +301,12 @@ h2 { font-size:21px; letter-spacing:-.035em; }
 .exam-entry { display:grid; gap:3px; }
 .exam-entry strong { font-size:14px; font-weight:650; overflow-wrap:anywhere; }
 .exam-entry small { font-size:12px; color:var(--muted); }
+.collection-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.collection-card { display:grid; gap:12px; min-width:0; padding:24px; border:1px solid white; border-radius:22px; background:#fbfcfa; box-shadow:0 3px 15px #32432c13; transition:background .18s ease,transform .18s ease; }
+.collection-card:hover { transform:translateY(-2px); background:#f3f8f0; }
+.collection-icon { display:grid; place-items:center; width:52px; height:52px; border-radius:15px; background:var(--sage); color:var(--forest); }
+.collection-card p { color:var(--muted); font-size:14px; }
+.collection-link { display:flex; align-items:center; justify-content:space-between; margin-top:5px; padding-top:12px; border-top:1px solid var(--line); color:var(--forest); font-size:13px; font-weight:650; }
+.collection-back { margin-bottom:12px; }
+@media(max-width:590px) { .collection-grid { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .collection-card:hover { transform:none; } }
