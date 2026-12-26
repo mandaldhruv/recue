@@ -272,6 +272,12 @@ h2 { font-size:21px; letter-spacing:-.035em; }
 .mode-tabs { background:#e0e8df; border-radius:16px; padding:5px; box-shadow:inset 0 1px 3px #35523a12; }
 .mode-tabs button { border-radius:12px; }
 .mode-tabs button.active { background:#fbfcfa; box-shadow:0 2px 5px #263e2e20,inset 0 1px 0 white; }
+.mode-tabs-interview { max-width:560px; }
+.mode-tabs-interview button { min-width:0; padding:5px 7px; line-height:1.2; }
+.mode-tabs-interview svg { flex:none; }
+.interview-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.interview-controls span { border-radius:20px; padding:2px 6px; background:#e6efe5; font-size:.85em; }
+@media(max-width:430px) { .mode-tabs-interview button { gap:4px; font-size:13px; } .mode-tabs-interview svg { width:15px; } }
 .study-card,.topics,.video-card,.signin-panel { background:#fbfcfa; border-color:#fff; border-radius:22px; box-shadow:0 1px 3px #32432c17,0 9px 24px #31422c0b; }
 .topics button { min-height:44px; border-radius:10px; }
 .quiz-option { min-height:52px; }

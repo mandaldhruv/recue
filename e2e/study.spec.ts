@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import fixture from "../fixtures/example.json";
+import { INTERVIEW_TOPIC } from "../lib/interview-prep";
 
 test("library collections fit phone, tablet and desktop viewports", async ({ page }) => {
   await page.goto("/");
@@ -169,4 +170,41 @@ test("exam collection shows ranked cards without quiz controls", async ({ page }
   await expect(page.getByLabel("Select unit")).toHaveValue("unit-1");
   await page.getByRole("button", { name: /How do you compute the arithmetic mean/ }).click();
   await expect(page.getByRole("button", { name: "Reveal answer" })).toBeVisible();
+});
+
+test("Interview Prep uses its own practice set and resumes its quiz", async ({ page }) => {
+  const source = { reference: "Original Recue interview practice · Extension beyond the source video" };
+  const topic = fixture.topics[0];
+  const card = {
+    ...topic.flashcards[0], id: "interview-fixture-card", sources: [source],
+    question: [{ type: "paragraph", text: "Interview practice card" }],
+  };
+  const question = {
+    ...topic.questions[0], id: "interview-fixture-question", sources: [source],
+    prompt: [{ type: "paragraph", text: "Interview practice question" }],
+  };
+  const video = {
+    ...fixture,
+    id: "interview-fixture-only",
+    topics: [{ ...topic, flashcards: [...topic.flashcards, card], questions: [...topic.questions, question] }],
+  };
+  const target = path.join(process.env.RECUE_DATA_DIR!, "published");
+  await mkdir(target, { recursive: true });
+  await writeFile(path.join(target, video.id + ".json"), JSON.stringify(video));
+  await page.setViewportSize({ width: 375, height: 820 });
+  await page.goto(`/study/${video.id}`);
+  await page.getByRole("button", { name: "Interview Prep", exact: true }).click();
+  await expect(page.getByText("Interview practice card")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: /Practice quiz/ }).click();
+  await expect(page.getByText("1 question available.")).toBeVisible();
+  await Promise.all([
+    page.waitForResponse(response => response.ok() && response.request().method() === "PUT"
+      && response.url().includes(`/api/progress/${video.id}`)
+      && response.request().postDataJSON().attempt?.topic === INTERVIEW_TOPIC),
+    page.getByRole("button", { name: "Start quiz" }).click(),
+  ]);
+  await page.reload();
+  await expect(page.getByText("Interview practice question")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Interview Prep", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
