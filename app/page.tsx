@@ -6,6 +6,25 @@ import { owner, localPreview } from "@/lib/auth";
 import { getProgress, getVideos } from "@/lib/data";
 import { Shell } from "@/components/shell";
 import Library from "@/components/library";
+
+const youtubeCourseOrder = [
+  "python-full-course-sheryians",
+  "numpy-full-course-sheryians",
+  "pandas-full-course-sheryians",
+  "data-visualization-sheryians",
+  "statistics-for-data-science-sheryians",
+  "machine-learning-part-1",
+  "machine-learning-part-2",
+  "machine-learning-part-3",
+  "machine-learning-part-4",
+  "machine-learning-part-5",
+  "deep-learning-part-1",
+  "deep-learning-part-2",
+  "deep-learning-part-3",
+  "deep-learning-part-4",
+];
+const youtubeCourseRank = new Map(youtubeCourseOrder.map((id, index) => [id, index]));
+
 export const dynamic = "force-dynamic";
 export default async function Home({ searchParams }: { searchParams: Promise<{ collection?: string }> }) {
   if (!await owner()) redirect("/sign-in");
@@ -13,6 +32,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const { collection } = await searchParams;
   if (collection === "youtube" || collection === "exam") {
     const list = videos.filter(video => Boolean(video.url) === (collection === "youtube"));
+    if (collection === "youtube") {
+      list.sort((a, b) =>
+        (youtubeCourseRank.get(a.id) ?? youtubeCourseOrder.length) -
+        (youtubeCourseRank.get(b.id) ?? youtubeCourseOrder.length)
+      );
+    }
     const entries = await Promise.all(list.map(async video => ({ video, progress: await getProgress(video.id) })));
     return <Shell local={localPreview()}><Library entries={entries} collection={collection}/></Shell>;
   }

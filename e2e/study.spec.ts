@@ -104,9 +104,13 @@ test("educational chart blocks render inside flashcards on narrow screens", asyn
 test("library card sections align across different title lengths", async ({ page }) => {
   const target = path.join(process.env.RECUE_DATA_DIR!, "published");
   await mkdir(target, { recursive: true });
-  const examples = ["Short course", "A much longer course title with two lines of text", "Another course"];
-  for (const [index, title] of examples.entries()) {
-    const video = { ...fixture, id: `layout-fixture-${index}`, title, categories: ["Layout test"], url: "https://www.youtube.com/watch?v=abcdefghijk" };
+  const examples = [
+    { id: "machine-learning-part-2", title: "Short course" },
+    { id: "numpy-full-course-sheryians", title: "A much longer course title with two lines of text" },
+    { id: "layout-fixture-unranked", title: "Another course" },
+  ];
+  for (const example of examples) {
+    const video = { ...fixture, ...example, categories: ["Layout test"], url: "https://www.youtube.com/watch?v=abcdefghijk" };
     await writeFile(path.join(target, video.id + ".json"), JSON.stringify(video));
   }
   await page.route("https://i.ytimg.com/**", route => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#dce9dd"/></svg>' }));
@@ -114,6 +118,7 @@ test("library card sections align across different title lengths", async ({ page
   await page.goto("/?collection=youtube");
   await page.getByRole("combobox", { name: "Filter by subject" }).selectOption("Layout test");
   await expect(page.locator(".video-card")).toHaveCount(3);
+  await expect(page.locator(".video-card h3")).toHaveText([examples[1].title, examples[0].title, examples[2].title]);
   await expect(page.locator(".video-thumbnail")).toHaveCount(3);
   for (const selector of [".video-cover", ".tags", "h3", ".creator", ".counts", ".video-progress", ".resume"]) {
     const positions = await page.locator(`.video-card ${selector}`).evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
