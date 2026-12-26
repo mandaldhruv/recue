@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, FolderOpen, Layers3, LibraryBig, Play, Search, SquareStack, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, FolderOpen, LibraryBig, Play, Search, SquareStack, X } from "lucide-react";
 import type { Video } from "@/lib/schema";
 import type { Progress } from "@/lib/progress";
 
@@ -64,6 +64,5 @@ export default function Library({ entries, collection }: { entries: { video: Vid
         </article>;
       })}</div>}
     </section>
-    {collection === "youtube" && <section className="study-intro" aria-label="Study modes"><h2>Make it stick</h2><div className="study-modes"><div className="mode-info"><div className="mode-icon"><Layers3 size={23}/></div><div><h3>Flashcards</h3><p>Recall, reveal and review at your own pace.</p></div></div><div className="mode-info"><div className="mode-icon quiz-icon"><CheckCircle2 size={23}/></div><div><h3>Quiz</h3><p>Put your understanding to the test.</p></div></div></div></section>}
   </main>;
 }
