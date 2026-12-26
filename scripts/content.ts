@@ -43,8 +43,26 @@ export async function runContent(args: string[]) {
     else { const video=validatePackage(await readJson("drafts/"+videoId+".json",null));report(video);await saveJson("published/"+videoId+".json",video); }
     console.log("Published",videoId);return;
   }
-  if (!["validate","dry-run","import"].includes(command)) throw new Error("Usage: content validate|dry-run|import <package.json>, publish <id> --approved, export --local [--remote]");
+  if (!["validate","dry-run","import","verify"].includes(command)) throw new Error("Usage: content validate|dry-run|import|verify <package.json>, publish <id> --approved, export --local [--remote]");
   const video=validatePackage(JSON.parse(await readFile(value,"utf8")));
+  if (command === "verify") {
+    let published: unknown;
+    if (admin) {
+      const { data, error } = await admin.from("videos").select("published").eq("id", video.id).maybeSingle();
+      if (error) throw error;
+      published = data?.published;
+    } else {
+      published = await readJson("published/" + video.id + ".json", null);
+    }
+    if (!published) throw new Error("No published content for " + video.id);
+    if (!isDeepStrictEqual(video, validatePackage(published))) {
+      throw new Error("Published content differs from the expected package for " + video.id);
+    }
+    const cards = video.topics.reduce((total, topic) => total + topic.flashcards.length, 0);
+    const questions = video.topics.reduce((total, topic) => total + topic.questions.length, 0);
+    console.log(`Verified ${video.id} (${cards} flashcards, ${questions} quiz questions)`);
+    return;
+  }
   report(video);
   if(command==="validate")return;
   let previous: Video|null;
